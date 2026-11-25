@@ -1,0 +1,23 @@
+# ── Core ML ──────────────────────────────────────────────────────────
+# Install PyTorch separately — see README for CPU vs CUDA instructions.
+# torch>=2.0.0
+# torchvision>=0.15.0
+
+# ── Scientific computing ─────────────────────────────────────────────
+numpy>=1.24.0
+scipy>=1.10.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+pandas>=2.0.0
+
+# ── Medical imaging ──────────────────────────────────────────────────
+nibabel>=5.0.0
+
+# ── Data & config ────────────────────────────────────────────────────
+pyyaml>=6.0
+kagglehub>=0.3.0
+python-dotenv>=1.0.0
+tqdm>=4.65.0
+
+# ── MedicalNet weight auto-download ──────────────────────────────────
+gdown>=4.7.0

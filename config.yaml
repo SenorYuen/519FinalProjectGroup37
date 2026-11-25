@@ -1,0 +1,88 @@
+# ═══════════════════════════════════════════════════════════════════
+#  ENSF 519 — Pneumonia Severity Classification from Chest CT Scans
+#  Configuration file
+#
+#  Set `mode: test` for a fast CPU sanity-check (~5-15 min).
+#  Set `mode: full` for the complete experiment on a GPU.
+# ═══════════════════════════════════════════════════════════════════
+
+# "test" → quick pipeline validation (few samples, few epochs)
+# "full" → complete training run
+mode: test
+
+# "auto"  → uses CUDA if available, MPS on Apple Silicon, otherwise CPU
+# "cpu"   → force CPU
+# "cuda"  → force CUDA GPU
+device: auto
+
+seed: 42
+
+# ── Data ────────────────────────────────────────────────────────────
+data:
+  dataset_id: "mathurinache/mosmeddata-chest-ct-scans-with-covid19"
+  data_dir: "./data"
+  cache_dir: "./data/cache"   # preprocessed volume cache; set to null to disable
+
+  # Hounsfield Unit clipping window for lung tissue
+  hu_min: -1000
+  hu_max: 400
+
+  # Stratified split ratios (by patient study)
+  val_split: 0.15
+  test_split: 0.15
+
+  # CT-3 and CT-4 are merged into class 3 ("Severe") per the proposal
+  label_map:
+    CT-0: 0
+    CT-1: 1
+    CT-2: 2
+    CT-3: 3
+    CT-4: 3
+  class_names: ["None", "Mild", "Moderate", "Severe"]
+  num_classes: 4
+
+# ── Models to train ─────────────────────────────────────────────────
+# Remove entries from this list to skip a model
+models:
+  run: ["A", "A_prime", "B"]
+
+# ── MedicalNet pretrained weights (Model B) ──────────────────────────
+medicalnet:
+  weights_path: "./weights/resnet_18_medical.pth"
+  # Auto-download is attempted via gdown; see README for manual instructions.
+
+# ── Test mode settings (fast CPU validation) ────────────────────────
+test_mode:
+  max_samples: 12          # Total scans to use (stratified across classes)
+  max_epochs: 2
+  batch_size: 2
+  num_workers: 0
+  target_shape: [16, 64, 64]   # (D, H, W) — small for fast CPU testing
+  patience: 999                # Effectively disabled in test mode
+
+# ── Full training settings ───────────────────────────────────────────
+full_mode:
+  max_samples: null        # null = use entire dataset
+  max_epochs: 100
+  patience: 10             # Early stopping patience (epochs without val improvement)
+  batch_size: 4
+  num_workers: 4
+  target_shape: [64, 128, 128]   # (D, H, W)
+
+  # Per-model hyperparameters
+  model_a:
+    lr: 1.0e-4
+    weight_decay: 1.0e-4
+
+  model_a_prime:
+    lr: 1.0e-4
+    weight_decay: 1.0e-4
+
+  model_b:
+    lr_head: 1.0e-4        # Phase 1: head-only LR (backbone frozen)
+    lr_finetune: 1.0e-5    # Phase 2: full fine-tune LR
+    head_epochs: 10        # Epochs to train head before unfreezing backbone
+    weight_decay: 1.0e-4
+
+# ── Output ───────────────────────────────────────────────────────────
+output_dir: "./results"
