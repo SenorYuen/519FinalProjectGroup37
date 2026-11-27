@@ -1,6 +1,6 @@
 """
 Training loop with:
-  • Weighted cross-entropy (handles class imbalance)
+  • Focal Loss (handles class imbalance better than weighted cross-entropy)
   • Mixed-precision (CUDA only via torch.amp)
   • Gradient clipping
   • ReduceLROnPlateau scheduler
@@ -22,6 +22,54 @@ import torch.optim as optim
 from tqdm import tqdm
 
 logger = logging.getLogger(__name__)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Focal Loss
+# ─────────────────────────────────────────────────────────────────────────────
+
+class FocalLoss(nn.Module):
+    """
+    Focal Loss (Lin et al., 2017): focuses on hard examples and down-weights easy ones.
+    
+    For class imbalance, focal loss reduces the influence of easy negatives
+    (the majority class "Mild") and focuses training on hard positives
+    (minority classes "Moderate" and "Severe").
+    
+    Args:
+        alpha: Weighting factor for each class. If 1D tensor, shape (num_classes,).
+        gamma: Focusing parameter (default 2). Higher = more focus on hard examples.
+        reduction: 'mean' or 'none'.
+    """
+    
+    def __init__(self, alpha=None, gamma=2.0, reduction='mean'):
+        super().__init__()
+        self.gamma = gamma
+        self.alpha = alpha
+        self.reduction = reduction
+    
+    def forward(self, logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        """
+        Args:
+            logits: (B, C) raw outputs from model
+            labels: (B,) class indices
+        
+        Returns:
+            Focal loss (scalar or shape (B,) if reduction='none')
+        """
+        p = torch.softmax(logits, dim=1)
+        ce = nn.functional.cross_entropy(logits, labels, weight=self.alpha, reduction='none')
+        p_t = p.gather(1, labels.view(-1, 1)).squeeze(1)
+        
+        focal_weight = (1 - p_t) ** self.gamma
+        focal_loss = focal_weight * ce
+        
+        if self.reduction == 'mean':
+            return focal_loss.mean()
+        elif self.reduction == 'none':
+            return focal_loss
+        else:
+            return focal_loss.sum()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -172,8 +220,10 @@ def train_model(
     head_epochs = lr_cfg["head_epochs"] if two_phase else 0
     head_epochs = min(head_epochs, max(1, max_epochs // 2)) if two_phase else 0
 
+    # Use Focal Loss (with class weights for the balanced weighting)
+    # Focal loss down-weights easy examples and focuses on hard negatives
     class_weights = class_weights.to(device)
-    criterion     = nn.CrossEntropyLoss(weight=class_weights)
+    criterion     = FocalLoss(alpha=class_weights, gamma=2.0)
     scaler        = torch.amp.GradScaler() if device.type == "cuda" else None
 
     history = dict(train_loss=[], train_acc=[], val_loss=[], val_acc=[], phase=[])
