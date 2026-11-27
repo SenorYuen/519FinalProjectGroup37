@@ -213,6 +213,7 @@ def train_model(
     best_ckpt = out_dir / "best_model.pt"
 
     max_epochs = mode_cfg["max_epochs"]
+    early_stopping = mode_cfg.get("early_stopping", False)
     patience   = mode_cfg.get("patience", 999)
     lr_cfg     = _lr_config(cfg, model_name)
 
@@ -287,7 +288,7 @@ def train_model(
 
         _log_epoch(epoch, remaining, tr_loss, tr_acc, vl_loss, vl_acc, t0)
 
-        if stopper(vl_acc):
+        if early_stopping and stopper(vl_acc):
             logger.info(f"  Early stopping at epoch {epoch}.")
             break
 

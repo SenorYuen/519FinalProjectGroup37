@@ -58,13 +58,15 @@ test_mode:
   batch_size: 2
   num_workers: 0
   target_shape: [16, 64, 64]   # (D, H, W) — small for fast CPU testing
-  patience: 999                # Effectively disabled in test mode
+  early_stopping: false
+  patience: 10                  # Used only when early_stopping is enabled
 
 # ── Full training settings ───────────────────────────────────────────
 full_mode:
   max_samples: null        # null = use entire dataset
   max_epochs: 100
-  patience: 10             # Early stopping patience (epochs without val improvement)
+  early_stopping: false    # Set true to stop when validation accuracy plateaus
+  patience: 10             # Epochs without validation improvement before stopping
   batch_size: 4
   num_workers: 4
   target_shape: [64, 128, 128]   # (D, H, W)

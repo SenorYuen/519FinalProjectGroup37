@@ -52,8 +52,7 @@ This isn't a bug — it's intentional for fast validation. But it exaggerates th
 
 ### 4. **Limited Training Time / Early Stopping**
 - Test mode: 2 epochs max (barely converged)
-- Early stopping patience: 999 (disabled in test mode)
-- Full mode: 10 epochs patience (may stop too early if val acc plateaus)
+- Early stopping is disabled by default in both modes; enable it explicitly if desired
 
 ---
 
@@ -183,6 +182,7 @@ In `config.yaml`:
 ```yaml
 full_mode:
   max_epochs: 200          # ← Increase from 100
+  early_stopping: true     # ← Enable plateau-based stopping
   patience: 20             # ← Increase from 10 (don't stop too early)
   batch_size: 4
   

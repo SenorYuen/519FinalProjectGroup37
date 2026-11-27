@@ -194,7 +194,8 @@ The key settings to know:
 | `test_mode.target_shape` | Volume size in test mode `[D, H, W]` |
 | `full_mode.target_shape` | Volume size in full mode (default: `[64, 128, 128]`) |
 | `full_mode.max_epochs` | Maximum training epochs (default: 100) |
-| `full_mode.patience` | Early stopping patience in epochs (default: 10) |
+| `full_mode.early_stopping` | Enable early stopping when validation accuracy plateaus (default: `false`) |
+| `full_mode.patience` | Epochs without validation improvement before stopping (default: 10; used when early stopping is enabled) |
 | `medicalnet.weights_path` | Path to MedicalNet weights file |
 
 ---
