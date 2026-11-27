@@ -3,7 +3,7 @@
 # ── Generated directories ─────────────────────────────────────────────
 /data/
 weights/
-results/
+/results/*/best_model.pt
 
 # ── Python ───────────────────────────────────────────────────────────
 __pycache__/

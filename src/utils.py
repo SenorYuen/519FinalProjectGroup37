@@ -18,7 +18,7 @@ from pathlib import Path
 
 def load_config(path: str = "config.yaml") -> dict:
     """Load and return the YAML configuration file as a dict."""
-    with open(path, "r") as f:
+    with open(path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     return cfg
 

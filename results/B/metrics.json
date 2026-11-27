@@ -1,0 +1,28 @@
+{
+  "accuracy": 0.6181818181818182,
+  "macro_precision": 0.15454545454545454,
+  "macro_recall": 0.25,
+  "macro_f1": 0.19101123595505617,
+  "per_class": {
+    "None": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "Mild": {
+      "precision": 0.6181818181818182,
+      "recall": 1.0,
+      "f1": 0.7640449438202247
+    },
+    "Moderate": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "Severe": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  }
+}
