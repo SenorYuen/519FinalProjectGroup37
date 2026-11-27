@@ -1,6 +1,6 @@
 """
 Training loop with:
-  • Focal Loss (handles class imbalance better than weighted cross-entropy)
+  • Configurable cross-entropy and focal losses
   • Mixed-precision (CUDA only via torch.amp)
   • Gradient clipping
   • ReduceLROnPlateau scheduler
@@ -45,7 +45,10 @@ class FocalLoss(nn.Module):
     def __init__(self, alpha=None, gamma=2.0, reduction='mean'):
         super().__init__()
         self.gamma = gamma
-        self.alpha = alpha
+        self.register_buffer(
+            "alpha",
+            alpha.detach().clone() if alpha is not None else None,
+        )
         self.reduction = reduction
     
     def forward(self, logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
@@ -58,7 +61,8 @@ class FocalLoss(nn.Module):
             Focal loss (scalar or shape (B,) if reduction='none')
         """
         p = torch.softmax(logits, dim=1)
-        ce = nn.functional.cross_entropy(logits, labels, weight=self.alpha, reduction='none')
+        alpha = self.alpha.to(logits.device) if self.alpha is not None else None
+        ce = nn.functional.cross_entropy(logits, labels, weight=alpha, reduction='none')
         p_t = p.gather(1, labels.view(-1, 1)).squeeze(1)
         
         focal_weight = (1 - p_t) ** self.gamma
@@ -70,6 +74,53 @@ class FocalLoss(nn.Module):
             return focal_loss
         else:
             return focal_loss.sum()
+
+
+def _class_balanced_weights(class_counts: torch.Tensor, beta: float) -> torch.Tensor:
+    """Return normalized effective-number class weights."""
+    if not 0.0 <= beta < 1.0:
+        raise ValueError("class-balanced focal beta must be in [0, 1).")
+    if torch.any(class_counts <= 0):
+        raise ValueError("Class-balanced focal loss requires examples from every class.")
+
+    counts = class_counts.to(dtype=torch.float32)
+    if beta == 0.0:
+        weights = torch.ones_like(counts)
+    else:
+        beta_tensor = torch.full_like(counts, beta)
+        weights = (1.0 - beta) / (1.0 - torch.pow(beta_tensor, counts))
+    return weights / weights.mean()
+
+
+def build_criterion(
+    loss_config: dict,
+    class_weights: torch.Tensor,
+    class_counts: torch.Tensor,
+) -> nn.Module:
+    """Create the configured classification loss."""
+    loss_type = loss_config.get("type", "focal")
+
+    if loss_type == "weighted_cross_entropy":
+        return nn.CrossEntropyLoss(weight=class_weights)
+    if loss_type == "focal":
+        alpha_mode = loss_config.get("alpha", "none")
+        if alpha_mode == "inverse_frequency":
+            alpha = class_weights
+        elif alpha_mode == "none":
+            alpha = None
+        else:
+            raise ValueError(f"Unsupported focal alpha mode: {alpha_mode!r}")
+        return FocalLoss(alpha=alpha, gamma=loss_config.get("gamma", 2.0))
+    if loss_type == "class_balanced_focal":
+        alpha = _class_balanced_weights(
+            class_counts, loss_config.get("beta", 0.999)
+        )
+        return FocalLoss(alpha=alpha, gamma=loss_config.get("gamma", 2.0))
+
+    raise ValueError(
+        f"Unknown loss type {loss_type!r}. Choose from: "
+        "weighted_cross_entropy, focal, class_balanced_focal"
+    )
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -192,6 +243,8 @@ def train_model(
     device: torch.device,
     output_dir: str,
     two_phase: bool = False,
+    loss_config: dict | None = None,
+    class_counts: torch.Tensor | None = None,
 ) -> dict:
     """
     Train *model* and return a history dict.
@@ -221,10 +274,17 @@ def train_model(
     head_epochs = lr_cfg["head_epochs"] if two_phase else 0
     head_epochs = min(head_epochs, max(1, max_epochs // 2)) if two_phase else 0
 
-    # Use Focal Loss (with class weights for the balanced weighting)
-    # Focal loss down-weights easy examples and focuses on hard negatives
     class_weights = class_weights.to(device)
-    criterion     = FocalLoss(alpha=class_weights, gamma=2.0)
+    class_counts = (
+        class_counts
+        if class_counts is not None
+        else torch.ones_like(class_weights, dtype=torch.long)
+    )
+    criterion = build_criterion(
+        loss_config or {"type": "focal", "alpha": "inverse_frequency"},
+        class_weights,
+        class_counts,
+    )
     scaler        = torch.amp.GradScaler() if device.type == "cuda" else None
 
     history = dict(train_loss=[], train_acc=[], val_loss=[], val_acc=[], phase=[])

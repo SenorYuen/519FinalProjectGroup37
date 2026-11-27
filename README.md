@@ -173,6 +173,29 @@ python run.py --mode full --models A A_prime
 python run.py --mode full --models B
 ```
 
+### Compare imbalance strategies
+
+Set `mode: experiment` in `config.yaml`, or run:
+
+```bash
+python run.py --mode experiment
+```
+
+The configured experiment runs the selected models with three recipes:
+
+| Experiment | Loss | Training sampler |
+|---|---|---|
+| `weighted_cross_entropy` | Inverse-frequency weighted cross-entropy | Natural distribution |
+| `focal_balanced_sampling` | Focal loss without class weights | WeightedRandomSampler |
+| `class_balanced_focal` | Effective-number weighted focal loss | Natural distribution |
+
+This avoids combining a weighted loss with oversampling in the same recipe.
+Set `experiment.settings: test` in `config.yaml` for the small test-mode dataset
+and epoch settings. Results, checkpoints, and plots are kept under
+`results/<experiment-name>/<model>/`; the comparison metrics are saved to
+`results/experiment_results.json`. Validation and test loaders retain their
+natural class distributions.
+
 ### Custom config file
 
 ```bash
@@ -187,7 +210,7 @@ The key settings to know:
 
 | Setting | Purpose |
 |---|---|
-| `mode` | `test` or `full` |
+| `mode` | `test`, `full`, or `experiment` |
 | `device` | `auto` / `cpu` / `cuda` |
 | `models.run` | List of models to train: `["A", "A_prime", "B"]` |
 | `test_mode.max_samples` | Scans to use in test mode (default: 12) |

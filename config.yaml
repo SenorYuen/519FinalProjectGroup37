@@ -8,6 +8,7 @@
 
 # "test" → quick pipeline validation (few samples, few epochs)
 # "full" → complete training run
+# "experiment" → compare configured imbalance/loss strategies
 mode: test
 
 # "auto"  → uses CUDA if available, MPS on Apple Silicon, otherwise CPU
@@ -85,6 +86,31 @@ full_mode:
     lr_finetune: 1.0e-5    # Phase 2: full fine-tune LR
     head_epochs: 10        # Epochs to train head before unfreezing backbone
     weight_decay: 1.0e-4
+
+# ── Loss and sampling experiments ────────────────────────────────────
+# Run with: python run.py --mode experiment
+# Set settings: test for a quick pipeline check, or full for the full data.
+experiment:
+  settings: full
+  losses:
+    # Weighted CE uses natural sampling so class weighting is not compounded.
+    - name: weighted_cross_entropy
+      type: weighted_cross_entropy
+      balanced_sampling: false
+
+    # Focal loss is paired with balanced sampling, without additional alpha weights.
+    - name: focal_balanced_sampling
+      type: focal
+      alpha: none
+      gamma: 2.0
+      balanced_sampling: true
+
+    # Effective-number weighting is used without oversampling.
+    - name: class_balanced_focal
+      type: class_balanced_focal
+      beta: 0.999
+      gamma: 2.0
+      balanced_sampling: false
 
 # ── Output ───────────────────────────────────────────────────────────
 output_dir: "./results"

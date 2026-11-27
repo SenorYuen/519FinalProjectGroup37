@@ -26,7 +26,16 @@ def load_config(path: str = "config.yaml") -> dict:
 def get_mode_cfg(cfg: dict) -> dict:
     """Return the settings block that matches the active mode."""
     mode = cfg.get("mode", "test")
-    return cfg["test_mode"] if mode == "test" else cfg["full_mode"]
+    if mode == "test":
+        return cfg["test_mode"]
+    if mode == "experiment":
+        settings = cfg.get("experiment", {}).get("settings", "full")
+        if settings == "test":
+            return cfg["test_mode"]
+        if settings == "full":
+            return cfg["full_mode"]
+        raise ValueError("experiment.settings must be either 'test' or 'full'.")
+    return cfg["full_mode"]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
