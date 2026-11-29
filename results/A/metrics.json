@@ -24,5 +24,7 @@
       "recall": 0.0,
       "f1": 0.0
     }
-  }
+  },
+  "loss": "focal_inverse_frequency",
+  "balanced_sampling": false
 }

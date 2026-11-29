@@ -1,18 +1,18 @@
 {
   "accuracy": 0.593939393939394,
-  "macro_precision": 0.2282258064516129,
-  "macro_recall": 0.25257997936016513,
-  "macro_f1": 0.21607490272373542,
+  "macro_precision": 0.2615365111561866,
+  "macro_recall": 0.2897316821465428,
+  "macro_f1": 0.2702245077135332,
   "per_class": {
     "None": {
-      "precision": 0.3,
-      "recall": 0.07894736842105263,
-      "f1": 0.125
+      "precision": 0.41379310344827586,
+      "recall": 0.3157894736842105,
+      "f1": 0.3582089552238806
     },
     "Mild": {
-      "precision": 0.6129032258064516,
-      "recall": 0.9313725490196079,
-      "f1": 0.7392996108949417
+      "precision": 0.6323529411764706,
+      "recall": 0.8431372549019608,
+      "f1": 0.7226890756302521
     },
     "Moderate": {
       "precision": 0.0,
@@ -24,5 +24,7 @@
       "recall": 0.0,
       "f1": 0.0
     }
-  }
+  },
+  "loss": "focal_inverse_frequency",
+  "balanced_sampling": false
 }
