@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
 
 logger = logging.getLogger(__name__)
 
@@ -262,6 +262,7 @@ def get_dataloaders(
     cfg: dict,
     records: list,
     mode_cfg: dict,
+    balanced_sampling: bool = False,
 ) -> tuple:
     """
     Build train / val / test DataLoaders for the given records.
@@ -272,8 +273,9 @@ def get_dataloaders(
         mode_cfg: The active mode block (test_mode or full_mode).
 
     Returns:
-        (train_loader, val_loader, test_loader, class_weights)
+        (train_loader, val_loader, test_loader, class_weights, class_counts)
         class_weights is a FloatTensor of shape (num_classes,) for the loss.
+        class_counts is a LongTensor of training examples per class.
     """
     from src.utils import compute_class_weights
 
@@ -317,9 +319,31 @@ def get_dataloaders(
 
     pin = torch.cuda.is_available()
 
+    train_labels = [r["label"] for r in train_recs]
+    class_counts = torch.bincount(
+        torch.tensor(train_labels, dtype=torch.long), minlength=num_classes
+    )
+    sampler = None
+    if balanced_sampling:
+        sample_weights = torch.tensor(
+            [1.0 / class_counts[label].item() for label in train_labels],
+            dtype=torch.double,
+        )
+        sampler = WeightedRandomSampler(
+            sample_weights,
+            num_samples=len(train_ds),
+            replacement=True,
+            generator=torch.Generator().manual_seed(seed),
+        )
+
     train_loader = DataLoader(
-        train_ds, batch_size=batch_size, shuffle=True,
-        num_workers=num_workers, pin_memory=pin, drop_last=False,
+        train_ds,
+        batch_size=batch_size,
+        shuffle=sampler is None,
+        sampler=sampler,
+        num_workers=num_workers,
+        pin_memory=pin,
+        drop_last=False,
     )
     val_loader = DataLoader(
         val_ds, batch_size=batch_size, shuffle=False,
@@ -331,7 +355,6 @@ def get_dataloaders(
     )
 
     # Class weights from training labels (inverse frequency, normalised)
-    train_labels  = [r["label"] for r in train_recs]
     class_weights = compute_class_weights(train_labels, num_classes)
 
-    return train_loader, val_loader, test_loader, class_weights
+    return train_loader, val_loader, test_loader, class_weights, class_counts

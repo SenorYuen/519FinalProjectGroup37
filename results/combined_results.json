@@ -1,19 +1,19 @@
 {
-  "Model A \u2014 Custom CNN (scratch)": {
-    "accuracy": 0.6242424242424243,
-    "macro_precision": 0.29594017094017094,
-    "macro_recall": 0.27309081527347784,
-    "macro_f1": 0.24311396998185716,
+  "focal_inverse_frequency / Model A \u2014 Custom CNN (scratch)": {
+    "accuracy": 0.5757575757575758,
+    "macro_precision": 0.26238999536822605,
+    "macro_recall": 0.2906346749226006,
+    "macro_f1": 0.2740781174187288,
     "per_class": {
       "None": {
-        "precision": 0.5555555555555556,
-        "recall": 0.13157894736842105,
-        "f1": 0.2127659574468085
+        "precision": 0.4117647058823529,
+        "recall": 0.3684210526315789,
+        "f1": 0.3888888888888889
       },
       "Mild": {
-        "precision": 0.6282051282051282,
-        "recall": 0.9607843137254902,
-        "f1": 0.7596899224806202
+        "precision": 0.6377952755905512,
+        "recall": 0.7941176470588235,
+        "f1": 0.7074235807860262
       },
       "Moderate": {
         "precision": 0.0,
@@ -25,51 +25,55 @@
         "recall": 0.0,
         "f1": 0.0
       }
-    }
+    },
+    "loss": "focal_inverse_frequency",
+    "balanced_sampling": false
   },
-  "Model A\u2032 \u2014 ResNet-18 3D (scratch)": {
-    "accuracy": 0.6181818181818182,
-    "macro_precision": 0.15454545454545454,
-    "macro_recall": 0.25,
-    "macro_f1": 0.19101123595505617,
+  "focal_inverse_frequency / Model A\u2032 \u2014 ResNet-18 3D (scratch)": {
+    "accuracy": 0.6727272727272727,
+    "macro_precision": 0.501827045744487,
+    "macro_recall": 0.4554584991891494,
+    "macro_f1": 0.470876587180935,
     "per_class": {
       "None": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0
+        "precision": 0.6451612903225806,
+        "recall": 0.5263157894736842,
+        "f1": 0.5797101449275363
       },
       "Mild": {
-        "precision": 0.6181818181818182,
-        "recall": 1.0,
-        "f1": 0.7640449438202247
+        "precision": 0.7288135593220338,
+        "recall": 0.8431372549019608,
+        "f1": 0.7818181818181819
       },
       "Moderate": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0
+        "precision": 0.3,
+        "recall": 0.16666666666666666,
+        "f1": 0.21428571428571427
       },
       "Severe": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0
+        "precision": 0.3333333333333333,
+        "recall": 0.2857142857142857,
+        "f1": 0.3076923076923077
       }
-    }
+    },
+    "loss": "focal_inverse_frequency",
+    "balanced_sampling": false
   },
-  "Model B \u2014 ResNet-18 3D (MedicalNet pretrained)": {
-    "accuracy": 0.6181818181818182,
-    "macro_precision": 0.15454545454545454,
-    "macro_recall": 0.25,
-    "macro_f1": 0.19101123595505617,
+  "focal_inverse_frequency / Model B \u2014 ResNet-18 3D (MedicalNet pretrained)": {
+    "accuracy": 0.593939393939394,
+    "macro_precision": 0.2615365111561866,
+    "macro_recall": 0.2897316821465428,
+    "macro_f1": 0.2702245077135332,
     "per_class": {
       "None": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0
+        "precision": 0.41379310344827586,
+        "recall": 0.3157894736842105,
+        "f1": 0.3582089552238806
       },
       "Mild": {
-        "precision": 0.6181818181818182,
-        "recall": 1.0,
-        "f1": 0.7640449438202247
+        "precision": 0.6323529411764706,
+        "recall": 0.8431372549019608,
+        "f1": 0.7226890756302521
       },
       "Moderate": {
         "precision": 0.0,
@@ -81,6 +85,8 @@
         "recall": 0.0,
         "f1": 0.0
       }
-    }
+    },
+    "loss": "focal_inverse_frequency",
+    "balanced_sampling": false
   }
 }

@@ -173,6 +173,29 @@ python run.py --mode full --models A A_prime
 python run.py --mode full --models B
 ```
 
+### Compare imbalance strategies
+
+Set `mode: experiment` in `config.yaml`, or run:
+
+```bash
+python run.py --mode experiment
+```
+
+The configured experiment runs the selected models with three recipes:
+
+| Experiment | Loss | Training sampler |
+|---|---|---|
+| `weighted_cross_entropy` | Inverse-frequency weighted cross-entropy | Natural distribution |
+| `focal_balanced_sampling` | Focal loss without class weights | WeightedRandomSampler |
+| `class_balanced_focal` | Effective-number weighted focal loss | Natural distribution |
+
+This avoids combining a weighted loss with oversampling in the same recipe.
+Set `experiment.settings: test` in `config.yaml` for the small test-mode dataset
+and epoch settings. Results, checkpoints, and plots are kept under
+`results/<experiment-name>/<model>/`; the comparison metrics are saved to
+`results/experiment_results.json`. Validation and test loaders retain their
+natural class distributions.
+
 ### Custom config file
 
 ```bash
@@ -187,14 +210,15 @@ The key settings to know:
 
 | Setting | Purpose |
 |---|---|
-| `mode` | `test` or `full` |
+| `mode` | `test`, `full`, or `experiment` |
 | `device` | `auto` / `cpu` / `cuda` |
 | `models.run` | List of models to train: `["A", "A_prime", "B"]` |
 | `test_mode.max_samples` | Scans to use in test mode (default: 12) |
 | `test_mode.target_shape` | Volume size in test mode `[D, H, W]` |
 | `full_mode.target_shape` | Volume size in full mode (default: `[64, 128, 128]`) |
 | `full_mode.max_epochs` | Maximum training epochs (default: 100) |
-| `full_mode.patience` | Early stopping patience in epochs (default: 10) |
+| `full_mode.early_stopping` | Enable early stopping when validation accuracy plateaus (default: `false`) |
+| `full_mode.patience` | Epochs without validation improvement before stopping (default: 10; used when early stopping is enabled) |
 | `medicalnet.weights_path` | Path to MedicalNet weights file |
 
 ---
