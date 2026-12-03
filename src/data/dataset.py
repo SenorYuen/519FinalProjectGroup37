@@ -14,7 +14,6 @@ subsequent epochs skip the nibabel + scipy resize steps entirely.
 
 import random
 import logging
-import hashlib
 from collections import defaultdict
 from pathlib import Path
 

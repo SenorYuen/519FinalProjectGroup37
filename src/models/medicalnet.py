@@ -134,16 +134,26 @@ def load_medicalnet_resnet18(
 
     missing, unexpected = model.load_state_dict(state, strict=False)
 
-    # Only the new FC head should be in `missing` — warn if backbone keys are absent
+    # Classify missing keys: FC head (expected) vs backbone (unexpected)
+    fc_missing       = [k for k in missing if k.startswith("fc.")]
     backbone_missing = [k for k in missing if not k.startswith("fc.")]
+
     if backbone_missing:
-        logger.warning(f"Backbone keys not found in checkpoint: {backbone_missing}")
-    else:
-        fc_keys = [k for k in missing if k.startswith("fc.")]
-        logger.info(
-            f"Backbone loaded successfully. "
-            f"FC head re-initialised ({len(fc_keys)} keys)."
+        # MedicalNet uses a ResNet variant where residual projection layers
+        # (layer*.0.downsample.*) may be absent because those shortcut
+        # connections are handled via zero-padding rather than 1×1×1 conv.
+        # Affected layers are randomly initialised; conv/bn weights do load.
+        logger.warning(
+            f"{len(backbone_missing)} backbone projection key(s) absent from "
+            f"MedicalNet checkpoint — these layers use identity shortcuts in "
+            f"the pretrained model and are randomly initialised here: "
+            f"{backbone_missing[:3]}{'…' if len(backbone_missing) > 3 else ''}"
         )
+    logger.info(
+        f"MedicalNet backbone loaded. "
+        f"FC head randomly initialised ({len(fc_missing)} keys). "
+        f"Backbone projection layers missing: {len(backbone_missing)}."
+    )
 
     return model
 

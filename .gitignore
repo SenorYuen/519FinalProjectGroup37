@@ -4,6 +4,9 @@
 /data/
 weights/
 /results/*/best_model.pt
+# checkpoints/ directory is tracked; .pt files are excluded due to GitHub's
+# 100 MB file-size limit. Run `python run.py --mode full` to regenerate.
+checkpoints/*.pt
 
 # ── Python ───────────────────────────────────────────────────────────
 __pycache__/
@@ -19,4 +22,3 @@ env/
 # ── Misc ─────────────────────────────────────────────────────────────
 .DS_Store
 *.log
-

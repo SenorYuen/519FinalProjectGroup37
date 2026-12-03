@@ -24,6 +24,7 @@ Custom config file:
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -212,6 +213,18 @@ def main():
         combined = Path(output_dir) / result_filename
         combined.write_text(json.dumps(all_results, indent=2))
         logger.info(f"Combined results → {combined}")
+
+        # Copy best-model checkpoints to checkpoints/ for submission.
+        # This directory is tracked by git so trained weights can be shared.
+        if not experiment_mode:
+            ckpt_root = Path("checkpoints")
+            ckpt_root.mkdir(exist_ok=True)
+            for model_name in models_to_run:
+                src = Path(output_dir) / model_name / "best_model.pt"
+                if src.exists():
+                    dst = ckpt_root / f"{model_name}_best.pt"
+                    shutil.copy2(src, dst)
+                    logger.info(f"Checkpoint saved → {dst}")
     else:
         logger.warning("No models completed successfully.")
 

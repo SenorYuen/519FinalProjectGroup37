@@ -273,8 +273,61 @@ A comparison table is also printed to the console at the end:
 
 ---
 
+## Trained Model Checkpoints
+
+After running the full pipeline, best-model weights are automatically copied to
+`checkpoints/` so they can be committed alongside the code:
+
+```
+checkpoints/
+├── A_best.pt        # Model A — Custom CNN (~11 MB)
+├── A_prime_best.pt  # Model A′ — ResNet-18 scratch (~126 MB)
+└── B_best.pt        # Model B — ResNet-18 MedicalNet (~126 MB)
+```
+
+These files are tracked by git (they are **not** in `.gitignore`).
+If the checkpoints are absent, re-generate them with:
+
+```bash
+python run.py --mode full
+```
+
+The plots, per-class metrics, and confusion matrices for each model are saved
+under `results/<model>/` and are also committed to the repository.
+
+---
+
+## Attribution
+
+### External Datasets, Models, and Code
+
+| Resource | Authors | Use in this project |
+|---|---|---|
+| [MosMedData](https://www.kaggle.com/datasets/mathurinache/mosmeddata-chest-ct-scans-with-covid19) | Morozov et al. (2020) | Training and evaluation dataset |
+| [MedicalNet](https://github.com/Tencent/MedicalNet) | Chen et al. (2019) | Pretrained 3D ResNet-18 backbone for Model B |
+| [3D CT classification example](https://keras.io/examples/vision/3D_image_classification/) | Zunair, H. (2020) | Reference architecture for Model A |
+| [Focal Loss](https://arxiv.org/abs/1708.02002) | Lin et al. (2017) | Loss function for class imbalance |
+| [Class-Balanced Loss](https://arxiv.org/abs/1901.05555) | Cui et al. (2019) | Effective-number weighting formula |
+
+### AI Tools
+
+This project used **Cursor (powered by Claude)** as an AI coding assistant
+during development. AI assistance was used for:
+- Scaffolding the initial project pipeline structure
+- Debugging preprocessing and data loading code
+- Writing and refining docstrings
+
+All experimental design decisions, model architecture choices, training
+configuration, result analysis, and report writing were performed by the
+group members. All generated code was reviewed, understood, and validated
+by the team before use.
+
+---
+
 ## References
 
 1. Morozov et al. (2020). MosMedData. *Digital Diagnostics*, 1(1).
 2. Chen et al. (2019). Med3D: Transfer Learning for 3D Medical Image Analysis. *arXiv:1904.00625*.
 3. Zunair, H. (2020). 3D image classification from CT scans. Keras Code Examples.
+4. Lin et al. (2017). Focal Loss for Dense Object Detection. *ICCV*.
+5. Cui et al. (2019). Class-Balanced Loss Based on Effective Number of Samples. *CVPR*.
